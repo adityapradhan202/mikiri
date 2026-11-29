@@ -1,10 +1,10 @@
 [project]
 name = "mikiri"
 version = "0.1.0"
-description = "Add your description here"
+description = "Mikiri discord bot"
 readme = "README.md"
 authors = [
-    { name = "Aditya Pradhan", email = "adityapradhan5060@gmail.com" }
+    { name = "Aditya Pradhan", email = "" }
 ]
 requires-python = ">=3.12"
 dependencies = [
