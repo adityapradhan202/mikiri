@@ -454,3 +454,178 @@ bot.run(token)
 
 
 ```
+
+### 8. Embeds
+
+See this code example. Creating embed message is very easy.
+
+```py
+@bot.command()
+async def myinfo(ctx, profession:str, age:int):
+    embed = discord.Embed(
+        title=f"{ctx.author.display_name}'s information.",
+        description="Member of this server",
+        color=discord.Color.purple()
+    )
+    # We can add fields to the embed
+    embed.add_field(name="What do they do?", value=profession, inline=False)
+    embed.add_field(name="Age", value=age, inline=False)
+    embed.add_field(name="Hobby?", value="Programming", inline=False)
+    await ctx.reply(embed=embed)
+
+@bot.tree.command(guild=DEV_GUILD)
+async def showinfo(
+    interaction:discord.Interaction, profession:str, age:int,
+    hobby:str):
+    
+    embed = discord.Embed(
+        title=f"{interaction.user.display_name}'s information.",
+        description="Member of this server",
+        color=discord.Color.purple()
+    )
+
+    # add fields
+    embed.add_field(name="Profession", value=profession, inline=False)
+    embed.add_field(name="Age", value=age, inline=False)
+    embed.add_field(name="Hobby", value=hobby, inline=False)
+ 
+    # respond with an embed
+    await interaction.response.send_message(embed=embed)
+
+```
+
+### 9. Views and buttons, callbacks and dropdown
+
+Create a simple view.
+
+```py
+
+# Define a view by inheritance.
+# Note: Define different view classes for different messages.
+class MyView(discord.ui.View):
+    pass
+
+@bot.tree.command(guild=DEV_GUILD)
+async def ping(interaction:discord.Interaction, name:str):
+    # instantiate view
+    myview = MyView()
+    await interaction.response.send_message(
+        content=f"Hello {name}! Nice to meet you!", view=myview
+    )
+
+```
+
+Create a button with callback, add that button to the view.
+
+```py
+class Button(discord.ui.Button):
+    async def callback(self, interaction:discord.Interaction):
+        await interaction.response.send_message("Hello!")
+
+class MyView(discord.ui.View):
+    def __init__(self):
+        super().__init__()
+        self.add_item(
+            item=Button(label="Click me!", style=discord.ButtonStyle.primary)
+        )
+
+@bot.tree.command(guild=DEV_GUILD)
+async def ping(interaction:discord.Interaction, name:str):
+    # instantiate view
+    await interaction.response.send_message(
+        view=MyView(), content="Hi!"
+    )
+
+bot.run(token)
+
+```
+
+Another convient way of defining a button and a callback.
+
+```py
+
+class MyView(discord.ui.View):
+
+    # Using this decorator we can define a button and the callback
+    @discord.ui.button(label="Click me", style=discord.ButtonStyle.primary)
+    async def mybutton(self, interaction:discord.Interaction, button:discord.ui.Button):
+        # button parameter helps us to access the button clocked
+        # interaction and button parameters must be defined here, otherwise error
+        await interaction.response.send_message("You clicked me!", emphemeral=True)
+        await interaction.followup.send("You are a naughty one, you clicked me!")
+        print("here")
+
+    @discord.ui.button(label="Roll Dice", style=discord.ButtonStyle.secondary)
+    async def rolldice(self, interaction:discord.Interaction, button:discord.ui.Button):
+        await interaction.response.send_message(f"You got: {random.randint(1,6)}")
+
+
+@bot.tree.command(guild=DEV_GUILD)
+async def ping(interaction:discord.Interaction, name:str):
+    await interaction.response.send_message(view=MyView(), content=f"Hi {name}! Wanna click a button!?")
+
+bot.run(token)
+
+```
+
+Follow up responses:
+
+Discord allows only one initial response per interaction.  
+That is why we cant use interaction.response.send_message twice
+
+```py
+
+
+class MyView(discord.ui.View):
+
+    # Using this decorator we can define a button and the callback
+    @discord.ui.button(label="Click me", style=discord.ButtonStyle.primary)
+    async def mybutton(self, interaction:discord.Interaction, button:discord.ui.Button):
+        # button parameter helps us to access the button clocked
+        # interaction and button parameters must be defined here, otherwise error
+        await interaction.response.send_message("You clicked me!", ephemeral=True)
+        await interaction.followup.send(content="hui hui", ephemeral=True)
+
+    @discord.ui.button(label="Roll Dice", style=discord.ButtonStyle.secondary)
+    async def rolldice(self, interaction:discord.Interaction, button:discord.ui.Button):
+        await interaction.response.send_message(f"You got: {random.randint(1,6)}")
+
+
+@bot.tree.command(guild=DEV_GUILD)
+async def ping(interaction:discord.Interaction, name:str):
+    await interaction.response.send_message(view=MyView(), content=f"Hi {name}! Wanna click a button!?")
+```
+
+Dropdown in discord bot.
+
+```py
+class MyView(discord.ui.View):
+
+
+    options = [
+        discord.SelectOption(label="Java"),
+        discord.SelectOption(label="Python"),
+        discord.SelectOption(label="CPP")
+    ]
+
+
+    @discord.ui.select(
+        placeholder="Choose a programming language...", options=options
+    )
+    async def dropdown_language(self, interaction:discord.Interaction, select:discord.ui.Select):
+        await interaction.response.send_message(
+            content=f"You selected: {select.values[0]}", ephemeral=True
+        )
+        # by default it allows us to select on option from the dropdown
+        # selected items are stored in a list select.values
+
+
+@bot.tree.command(guild=DEV_GUILD)
+async def selectlanguage(interaction:discord.Interaction):
+    await interaction.response.send_message(
+        content="You will have to select a programming language!",
+        view=MyView(),
+        ephemeral=True
+    )
+```
+
