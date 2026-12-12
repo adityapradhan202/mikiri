@@ -1,6 +1,8 @@
 Go to OAuth2 URL generator tab in developer portal.  
 Under scope: Select bot and application.commands for slash command.  
-Initially give permissions like - send messsages, read message history, view channels, slash commands.
+
+Under the bot tab.
+Initially give permissions like - send messsages, read message history, view channels, slash commands. 
 
 ### 1. First discord bot.
 ```py
